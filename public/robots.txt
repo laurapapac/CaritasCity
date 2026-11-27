@@ -1,0 +1,7 @@
+# Content signals (https://contentsignals.org): search indexing, AI answers
+# (ai-input) and AI training (ai-train) are all allowed.
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
+Disallow: /scan/
+Disallow: /dev/
+Allow: /
