@@ -34,6 +34,7 @@ import { PrivacyButton } from "../components/PrivacyNotice";
 import { Progress } from "../components/ui/progress";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "../components/ui/input-otp";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
+import { defaultFilter } from "cmdk";
 import {
   Command,
   CommandEmpty,
@@ -45,6 +46,15 @@ import {
 
 // Matches server/src/lib/codes.ts DESKTOP_CODE_ALPHABET.
 const CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
+// School search ignores Croatian diacritics (2026-11-27, user request):
+// "brace" finds "braće" — c matches č/ć, s matches š, z matches ž, d matches
+// đ. Both sides are folded, so typing the diacritic still works too.
+const foldDiacritics = (text: string) =>
+  text.toLowerCase().replace(/[čć]/g, "c").replace(/š/g, "s").replace(/ž/g, "z").replace(/đ/g, "d");
+const schoolFilter = (value: string, search: string, keywords?: string[]) =>
+  defaultFilter(foldDiacritics(value), foldDiacritics(search), keywords?.map(foldDiacritics));
+
 // input-otp tests raw keystrokes against this pattern *before* onChange ever runs
 // (see its native input handler), so lowercase has to be allowed here too, not just
 // handled by the onChange's .toUpperCase() below — otherwise it's rejected outright.
@@ -433,7 +443,7 @@ function SchoolStep({
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-              <Command>
+              <Command filter={schoolFilter}>
                 <CommandInput
                   placeholder="Pretraži škole…"
                   onValueChange={() => {
