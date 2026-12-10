@@ -9,6 +9,7 @@ import {
 } from "../../components/city/cameraPath";
 import type { CityBuilding } from "../../components/city/types";
 import { blueprintForVariant } from "../../components/city/blueprintForVariant";
+import { useAmbientDecorConstruction } from "../../components/city/useAmbientDecorConstruction";
 import {
   STATIC_CITY_DECOR,
   STATIC_LANDMARKS,
@@ -36,7 +37,7 @@ import { Button } from "../components/ui/button";
 // where it is. Log shots at the same window size you'll play at — fov is
 // vertical, so a different aspect shows more or less at the sides.
 
-const BUILDING_ID = "house_25";
+const BUILDING_ID = "house_8";
 const FALLING_DELAY_MS = 1800;
 const FALLING_BLOCKS = 0;
 const FALLING_STAGGER_MS = 200;
@@ -45,226 +46,67 @@ const REST_STAGGER_MS = 50;
 
 const CAMERA_PATH: CameraKeyframe[] = [
   // Kadar 1
-  /*{
+  {
     position: {
-      x: -27.725,
-      y: 3.089,
-      z: 64.427,
+      x: 68.208,
+      y: 5.334,
+      z: 256.524,
     },
     target: {
-      x: -32.5,
+      x: 61.304,
       y: 0.5,
-      z: 69.5,
+      z: 256.524,
     },
     fov: 50,
   },
   {
     position: {
-      x: -27.725,
-      y: 3.089,
-      z: 64.427,
+      x: 68.208,
+      y: 5.334,
+      z: 256.524,
     },
     target: {
-      x: -32.5,
+      x: 61.304,
       y: 0.5,
-      z: 69.5,
-    },
-    fov: 50,
-    durationMs: 1500,
-  },*/
-  {
-    position: {
-      x: -37.374,
-      y: 2.816,
-      z: 64.39,
-    },
-    target: {
-      x: -32.5,
-      y: 0.5,
-      z: 69.5,
-    },
-    fov: 50,
-  },
-  {
-    position: {
-      x: -37.374,
-      y: 2.816,
-      z: 64.39,
-    },
-    target: {
-      x: -32.5,
-      y: 0.5,
-      z: 69.5,
-    },
-    fov: 50,
-    durationMs: 2400,
-  },
-
-  // Kadar 2
-  /*{
-    position: {
-      x: -19.232,
-      y: 10.047,
-      z: 83.834,
-    },
-    target: {
-      x: -29.09,
-      y: 0.5,
-      z: 74.595,
-    },
-    fov: 50,
-    durationMs: 5500,
-  },*/
-  {
-    position: {
-      x: -41.82,
-      y: 14.807,
-      z: 58.165,
-    },
-    target: {
-      x: -21.651,
-      y: 0.5,
-      z: 85.453,
-    },
-    fov: 50,
-    durationMs: 60000,
-  },
-
-  // Kadar 3
-  /*{
-    position: {
-      x: -46.451,
-      y: 12.958,
-      z: 88.432,
-    },
-    target: {
-      x: -29.093,
-      y: 0.5,
-      z: 74.598,
-    },
-    fov: 50,
-    durationMs: 5500,
-  },*/
-  {
-    position: {
-      x: -38.422,
-      y: 16.489,
-      z: 50.685,
-    },
-    target: {
-      x: -22.57,
-      y: 0.5,
-      z: 85.724,
-    },
-    fov: 50,
-    durationMs: 4000,
-  },
-
-  // Kadar 4
-  /*{
-    position: {
-      x: -38.518,
-      y: 13.364,
-      z: 47.479,
-    },
-    target: {
-      x: -26.646,
-      y: 0.5,
-      z: 72.597,
-    },
-    fov: 50,
-    durationMs: 5500,
-  },*/
-  {
-    position: {
-      x: -20.801,
-      y: 17.887,
-      z: 46.992,
-    },
-    target: {
-      x: -30.859,
-      y: 0.5,
-      z: 86.469,
-    },
-    fov: 50,
-    durationMs: 7000,
-  },
-
-  // Kadar 5
-  /*{
-    position: {
-      x: -49.347,
-      y: 19.58,
-      z: 21.245,
-    },
-    target: {
-      x: -17.795,
-      y: 0.5,
-      z: 94.454,
-    },
-    fov: 50,
-    durationMs: 2000,
-  },*/
-  {
-    position: {
-      x: 1.036,
-      y: 24.747,
-      z: 48.814,
-    },
-    target: {
-      x: -35.67,
-      y: 0.5,
-      z: 78.867,
-    },
-    fov: 50,
-    durationMs: 8000,
-  },
-
-  // Kadar 6
-  /*{
-    position: {
-      x: -159.813,
-      y: 286.199,
-      z: -250.271,
-    },
-    target: {
-      x: -40.316,
-      y: 0.5,
-      z: -5.704,
-    },
-    fov: 50,
-    durationMs: 11500,
-  },*/
-  {
-    position: {
-      x: 41.495,
-      y: 48.007,
-      z: 113.333,
-    },
-    target: {
-      x: -27.765,
-      y: 0.5,
-      z: 61.689,
+      z: 256.524,
     },
     fov: 50,
     durationMs: 10000,
   },
 
-  // Kadar 7
+  // Kadar 2
   {
     position: {
-      x: 71.01,
-      y: 303.352,
-      z: 418.5,
+      x: 41.082,
+      y: 36.387,
+      z: 222.516,
     },
     target: {
-      x: 5.179,
+      x: 61.304,
       y: 0.5,
-      z: 113.639,
+      z: 256.524,
     },
     fov: 50,
-    durationMs: 12000,
+    durationMs: 20000,
   },
+
+  // Kadar 3
+  {
+    position: {
+    x: -25.486,
+    y: 69.958,
+    z: 268.498
+  },
+  target: {
+    x: 61.304,
+    y: 0.5,
+    z: 256.524
+  },
+  fov: 50,
+    durationMs: 20000,
+  },
+
+  // Kadar 4
 
   // { position: { x: 0, y: 0, z: 0 }, target: { x: 0, y: 0, z: 0 }, fov: 50 },
   // { position: { x: 0, y: 0, z: 0 }, target: { x: 0, y: 0, z: 0 }, fov: 50, durationMs: 4000 },
@@ -281,7 +123,19 @@ const CAMERA_SPIN: CameraSpin = "shortest";
 // ones ("deco_school_0") and the landmarks ("church", "fountain").
 // BUILDING_ID is never hidden.
 // const HIDDEN_BUILDINGS: string[] = ["school_21", "deco_school_4"];
-const HIDDEN_BUILDINGS: string[] = ["school_21"];
+const HIDDEN_BUILDINGS: string[] = ["hospital_small_8"];
+
+// Background construction on the decoration buildings, like the live site
+// (blocks keep dropping onto partly built deco buildings across the city).
+// Runs from page load, so it is already going when Play is pressed.
+// true = on, false = static, fully built decoration buildings.
+const AMBIENT_CONSTRUCTION = true;
+
+// Module-level so the array stays stable across renders (a new one would
+// restart the hook's rotation), and hidden buildings are never animated.
+const AMBIENT_DECOR_BUILDINGS = STATIC_DECOR_BUILDINGS.filter(
+  (b) => !HIDDEN_BUILDINGS.includes(b.id),
+);
 
 export default function DevBuildSequence() {
   const cityRef = useRef<CityHandle>(null);
@@ -290,6 +144,11 @@ export default function DevBuildSequence() {
   const cameraFrame = useRef(0);
 
   useEffect(() => () => cancelAnimationFrame(cameraFrame.current), []);
+  useAmbientDecorConstruction(
+    cityRef,
+    AMBIENT_DECOR_BUILDINGS,
+    AMBIENT_CONSTRUCTION,
+  );
 
   function playCamera(city: CityHandle) {
     cancelAnimationFrame(cameraFrame.current);
