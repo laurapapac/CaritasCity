@@ -45,6 +45,7 @@ import {
 } from "./utils"
 import { buildDecorGroup, buildGroundGroup, disposeDecorGroup } from "./decor"
 import { buildChristmasTrees } from "./christmasTrees"
+import { buildSnowfall } from "./snowfall"
 import { CHRISTMAS_DECORATIONS, CHRISTMAS_TREES } from "../../config/christmas"
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1079,7 +1080,10 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
 
   // ── Scene ────────────────────────────────────────────────────────────────
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color("#87ceeb")
+  // Christmas (2026-12-17, user request): a duller, slightly darker winter
+  // day sky so the falling snow (snowfall.ts) stands out; normal sky blue
+  // otherwise.
+  scene.background = new THREE.Color(CHRISTMAS_DECORATIONS ? "#7f9bb3" : "#87ceeb")
   // Fog near/far widened (2026-08-13, was 300/900) to match the world
   // terrain's much larger scale (grass buffer/hills/mountains now extend to
   // ~2000, see generateCityLayout.ts's TERRAIN_BANDS) — near=800 keeps the
@@ -1167,6 +1171,13 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
   const christmasTreeSpots = CHRISTMAS_DECORATIONS ? CHRISTMAS_TREES : []
   const christmasTrees = christmasTreeSpots.length > 0 ? buildChristmasTrees(christmasTreeSpots) : null
   if (christmasTrees) scene.add(christmasTrees.group)
+
+  // ── Falling snow over the countryside only (2026-12-17) — starts just past
+  // the city edge, out into the hills; see snowfall.ts.
+  const snowfall = CHRISTMAS_DECORATIONS && decor?.terrain
+    ? buildSnowfall(decor.terrain.bands.cityEdge + 30, 1300)
+    : null
+  if (snowfall) scene.add(snowfall.points)
 
   // ── Shared geometry & materials (reused by every building) ───────────────
   // Two draw calls per building, but geo/mat uploads happen only once.
@@ -1559,6 +1570,7 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
 
     updateCutaway()
     christmasTrees?.update(performance.now())
+    snowfall?.update(performance.now())
 
     renderer.render(scene, camera)
   }
@@ -2163,6 +2175,10 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
       if (christmasTrees) {
         scene.remove(christmasTrees.group)
         christmasTrees.dispose()
+      }
+      if (snowfall) {
+        scene.remove(snowfall.points)
+        snowfall.dispose()
       }
       renderer.dispose()
       if (renderer.domElement.parentNode === container) {
