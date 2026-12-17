@@ -1083,7 +1083,7 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
   // Christmas (2026-12-17, user request): a duller, slightly darker winter
   // day sky so the falling snow (snowfall.ts) stands out; normal sky blue
   // otherwise.
-  scene.background = new THREE.Color(CHRISTMAS_DECORATIONS ? "#7f9bb3" : "#87ceeb")
+  scene.background = new THREE.Color(CHRISTMAS_DECORATIONS ? "#6fa1d4" : "#87ceeb")
   // Fog near/far widened (2026-08-13, was 300/900) to match the world
   // terrain's much larger scale (grass buffer/hills/mountains now extend to
   // ~2000, see generateCityLayout.ts's TERRAIN_BANDS) — near=800 keeps the
