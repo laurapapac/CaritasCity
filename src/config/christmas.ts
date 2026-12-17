@@ -67,4 +67,48 @@ export const CHRISTMAS_TREES: ChristmasTreeSpot[] = [
   { x: 63.7, z: -31.8, ...MEDIUM }, // near house_4, moved 18
   { x: 110.4, z: -49.5, ...BIG }, // near deco_house_41, moved 7
   { x: -52.0, z: -0.8, ...SMALL }, // near deco_house_12, moved 6
+
+  // 40 small trees spread across the city (2026-12-17, user request), same
+  // automated search as the 20 medium ones — at least 67 blocks from any
+  // other Christmas tree.
+  { x: 394, z: -30, ...SMALL },
+  { x: -164, z: 364, ...SMALL },
+  { x: -230, z: 14, ...SMALL },
+  { x: 364, z: 164, ...SMALL },
+  { x: -362, z: 96, ...SMALL },
+  { x: 216, z: -266, ...SMALL },
+  { x: 76, z: -370, ...SMALL },
+  { x: -60, z: 394, ...SMALL },
+  { x: -70, z: -258, ...SMALL },
+  { x: -56, z: 200, ...SMALL },
+  { x: -76, z: 90, ...SMALL },
+  { x: 362, z: -168, ...SMALL },
+  { x: 120, z: 292, ...SMALL },
+  { x: -238, z: -206, ...SMALL },
+  { x: 256, z: -184, ...SMALL },
+  { x: 198, z: -106, ...SMALL },
+  { x: -170, z: -58, ...SMALL },
+  { x: -258, z: 198, ...SMALL },
+  { x: -284, z: -56, ...SMALL },
+  { x: 226, z: 280, ...SMALL },
+  { x: -220, z: -334, ...SMALL },
+  { x: 262, z: 32, ...SMALL },
+  { x: -142, z: 252, ...SMALL },
+  { x: 76, z: 190, ...SMALL },
+  { x: 70, z: -190, ...SMALL },
+  { x: -392, z: -60, ...SMALL },
+  { x: 124, z: 134, ...SMALL },
+  { x: -6, z: 316, ...SMALL },
+  { x: 0, z: -238, ...SMALL },
+  { x: 322, z: -34, ...SMALL },
+  { x: -72, z: -186, ...SMALL },
+  { x: 132, z: -246, ...SMALL },
+  { x: -138, z: -276, ...SMALL },
+  { x: -296, z: 70, ...SMALL },
+  { x: 14, z: -340, ...SMALL },
+  { x: -170, z: -142, ...SMALL },
+  { x: 78, z: -122, ...SMALL },
+  { x: -168, z: 46, ...SMALL },
+  { x: -46, z: -78, ...SMALL },
+  { x: 46, z: 78, ...SMALL },
 ];
