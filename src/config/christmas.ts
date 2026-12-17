@@ -22,6 +22,7 @@ export const CHRISTMAS_DECORATIONS = true;
 const HUGE = { height: 39, width: 22, topWidth: 7.92 };
 const BIG = { height: 26 };
 const MEDIUM = { height: 16 };
+const SMALL = { height: 8 };
 
 export const CHRISTMAS_TREES: ChristmasTreeSpot[] = [
   { x: 9.28, z: 133.71, ...HUGE }, // #1 church plaza
@@ -58,4 +59,12 @@ export const CHRISTMAS_TREES: ChristmasTreeSpot[] = [
   { x: 203, z: -22, ...MEDIUM },
   { x: 221, z: 116, ...MEDIUM },
   { x: -106, z: -109, ...MEDIUM },
+
+  // 4 more in the centre (2026-12-17, user-picked spots). Big wouldn't fit
+  // near #1, #2 and #4 without coming within 16 blocks of a real building,
+  // so those are smaller and nudged (user-approved).
+  { x: 26.1, z: -32.3, ...SMALL }, // near school_4, moved 8
+  { x: 63.7, z: -31.8, ...MEDIUM }, // near house_4, moved 18
+  { x: 110.4, z: -49.5, ...BIG }, // near deco_house_41, moved 7
+  { x: -52.0, z: -0.8, ...SMALL }, // near deco_house_12, moved 6
 ];
