@@ -71,6 +71,15 @@ import * as THREE from "three"
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 import type { CityDecor, MeadowShape, MountainPeak, OrientedMarker, TerrainData } from "./types"
 import { BLOCK_TEX } from "./utils"
+import { CHRISTMAS_DECORATIONS } from "../../config/christmas"
+
+// Christmas snow (2026-12-17, user request): snow on the nature AROUND the
+// city — the ground ring past the city edge, meadows, hills, mountain caps,
+// and the countryside trees/bushes — while the city itself (its ground,
+// parks, street/park trees, roads) stays exactly as it is. Colors and
+// textures only; with the flag off every builder below takes its original
+// path. Toggle in src/config/christmas.ts.
+const SNOW = CHRISTMAS_DECORATIONS
 
 const LAKE_COLOR = 0x3a7bd5
 // How far apart the two road orientations (x-varying vs z-varying segments)
@@ -79,6 +88,7 @@ const LAKE_COLOR = 0x3a7bd5
 // the next Y-stacking layer up (plazas, 0.12).
 const ROAD_LAYER_SPLIT = 0.01
 const BUSH_COLOR = 0x3d7a3f
+const BUSH_SNOW_COLOR = 0xe8eef4
 const LAMP_POLE_COLOR = 0x2b2b2b
 const LAMP_HEAD_COLOR = 0xffd98a
 const BENCH_COLOR = 0x8a5a3a
@@ -152,6 +162,33 @@ function buildGrassTexture(): THREE.CanvasTexture {
     ctx.beginPath()
     ctx.moveTo(x, y)
     ctx.lineTo(x + Math.cos(angle) * len, y + Math.sin(angle) * len)
+    ctx.stroke()
+  }
+  const tex = new THREE.CanvasTexture(canvas)
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping
+  return tex
+}
+
+// Snow version of buildGrassTexture — near-white with faint blue-grey
+// drifts and a few bright sparkles, so the snowfield still has some grain
+// instead of reading as flat paint.
+function buildSnowTexture(): THREE.CanvasTexture {
+  const size = 128
+  const canvas = document.createElement("canvas")
+  canvas.width = size
+  canvas.height = size
+  const ctx = canvas.getContext("2d")!
+  ctx.fillStyle = "#f3f6f9"
+  ctx.fillRect(0, 0, size, size)
+  const rand = mulberry32(20261217)
+  for (let i = 0; i < 260; i++) {
+    const x = rand() * size, y = rand() * size
+    const len = 3 + rand() * 7
+    ctx.strokeStyle = rand() < 0.7 ? "rgba(170,190,212,0.28)" : "rgba(255,255,255,0.9)"
+    ctx.lineWidth = 1
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    ctx.lineTo(x + len, y + (rand() - 0.5) * 1.5)
     ctx.stroke()
   }
   const tex = new THREE.CanvasTexture(canvas)
@@ -436,7 +473,12 @@ function shadeForLayer(dy: number, maxDy: number): THREE.Color {
 // behavior). Hill trees set it to their hill column's quantized top height,
 // so trunks sit flush on a terraced step instead of floating/sinking by up
 // to half a step if snapped to raw continuous noise instead.
-function buildVariedTreesMesh(trees: { x: number; z: number; y?: number }[]): THREE.InstancedMesh[] {
+// `snowy` (Christmas, countryside trees only): every type gets an evergreen
+// canopy with its top layer covered in snow — material left white and the
+// real colors carried per cube in instanceColor, so one mesh holds both.
+const SNOWY_FOLIAGE = new THREE.Color(0x3a7a3f)
+const SNOW_CAP = new THREE.Color(0xf4f7fa)
+function buildVariedTreesMesh(trees: { x: number; z: number; y?: number }[], snowy = false): THREE.InstancedMesh[] {
   if (trees.length === 0) return []
 
   const types = buildTreeTypes()
@@ -454,7 +496,8 @@ function buildVariedTreesMesh(trees: { x: number; z: number; y?: number }[]): TH
     const { cubeSize, baseY, offsets } = type.canopy
     const maxDy = offsets.reduce((m, o) => Math.max(m, o.dy), 0)
     const trunkMesh = new THREE.InstancedMesh(type.trunkGeo, type.trunkMat, bucket.length)
-    const canopyMesh = new THREE.InstancedMesh(canopyCubeGeo, type.foliageMat, bucket.length * offsets.length)
+    const foliageMat = snowy ? new THREE.MeshLambertMaterial({ color: 0xffffff, map: BLOCK_TEX }) : type.foliageMat
+    const canopyMesh = new THREE.InstancedMesh(canopyCubeGeo, foliageMat, bucket.length * offsets.length)
 
     bucket.forEach((t, i) => {
       const scale = 0.85 + hash2D(t.x, t.z, 2) * 0.3
@@ -475,7 +518,11 @@ function buildVariedTreesMesh(trees: { x: number; z: number; y?: number }[]): TH
         dummy.updateMatrix()
         const cubeIndex = i * offsets.length + j
         canopyMesh.setMatrixAt(cubeIndex, dummy.matrix)
-        canopyMesh.setColorAt(cubeIndex, shadeForLayer(o.dy, maxDy))
+        const shade = shadeForLayer(o.dy, maxDy)
+        canopyMesh.setColorAt(
+          cubeIndex,
+          snowy ? (o.dy === maxDy ? SNOW_CAP : shade.multiply(SNOWY_FOLIAGE)) : shade,
+        )
       })
     })
 
@@ -490,11 +537,11 @@ function buildVariedTreesMesh(trees: { x: number; z: number; y?: number }[]): TH
 
 // Single flattened-sphere blob per bush — cheaper than a trunk+foliage tree,
 // reads fine at the small scale bushes fill gaps at.
-function buildBushesMesh(bushes: { x: number; z: number }[]): THREE.InstancedMesh | null {
+function buildBushesMesh(bushes: { x: number; z: number }[], color = BUSH_COLOR): THREE.InstancedMesh | null {
   if (bushes.length === 0) return null
 
   const geo = new THREE.SphereGeometry(1.1, 6, 5)
-  const mat = new THREE.MeshLambertMaterial({ color: BUSH_COLOR })
+  const mat = new THREE.MeshLambertMaterial({ color })
   const mesh = new THREE.InstancedMesh(geo, mat, bushes.length)
 
   const dummy = new THREE.Object3D()
@@ -590,6 +637,9 @@ const GROUND_BASE       = new THREE.Color(0xbca99a) // matches buildConcreteText
 const GROUND_GRASS_EDGE = new THREE.Color(0x7f9a6e)
 const GROUND_GRASS_FULL = new THREE.Color(0x86a874)
 const GROUND_HAZY       = new THREE.Color(0x9dbcc9)
+const SNOW_EDGE  = new THREE.Color(0xe6ecf2)
+const SNOW_FULL  = new THREE.Color(0xf1f5f9)
+const SNOW_HAZY  = new THREE.Color(0xc9dbe6)
 
 // Radial color for the ground ring — grey (matching the city's own ground)
 // blends into grass, holds, then desaturates toward the fog color so the
@@ -601,6 +651,12 @@ const GROUND_HAZY       = new THREE.Color(0x9dbcc9)
 // (900/1300/2000) are pure distant-terrain aesthetics, unrelated to the
 // city's own size, so they stay fixed.
 function groundColorAt(radius: number, blendStart: number, blendEnd: number, out: THREE.Color): THREE.Color {
+  if (SNOW) {
+    if (radius < blendEnd) return out.copy(GROUND_BASE).lerp(SNOW_EDGE, smoothstep(blendStart, blendEnd, radius))
+    if (radius < 900) return out.copy(SNOW_EDGE).lerp(SNOW_FULL, smoothstep(blendEnd, 900, radius))
+    if (radius < 1300) return out.copy(SNOW_FULL).lerp(SNOW_HAZY, smoothstep(900, 1300, radius))
+    return out.copy(SNOW_HAZY).lerp(FOG_TINT_COLOR, smoothstep(1300, 2000, radius))
+  }
   if (radius < blendEnd) return out.copy(GROUND_BASE).lerp(GROUND_GRASS_EDGE, smoothstep(blendStart, blendEnd, radius))
   // Fixed a latent bug here (2026-09-16): this used to read
   // smoothstep(blendEnd, 450, radius) — edge1 (450) sat BELOW edge0
@@ -721,7 +777,7 @@ export function buildGroundGroup(cityEdge = 450): THREE.Group {
   const ringGeo = mergeGeometries([crossfadeGeo, farGeo])
 
   const ringMat = new THREE.MeshLambertMaterial({
-    map: buildGrassTexture(),
+    map: SNOW ? buildSnowTexture() : buildGrassTexture(),
     vertexColors: true,
     transparent: true,
     depthWrite: false,
@@ -745,6 +801,7 @@ export function buildGroundGroup(cityEdge = 450): THREE.Group {
 }
 
 const HILL_BASE_COLOR = new THREE.Color(0x5d8f4a)
+const HILL_SNOW_COLOR = new THREE.Color(0xdfe7ee)
 
 // Expands the flat [gx,gz,level,...] array into one flat-topped voxel
 // "column" InstancedMesh instance per cell (a non-uniform-Y-scaled shared
@@ -782,7 +839,7 @@ function buildHillsMesh(terrain: TerrainData): THREE.InstancedMesh | null {
     dummy.updateMatrix()
     mesh.setMatrixAt(i, dummy.matrix)
 
-    color.copy(HILL_BASE_COLOR).multiplyScalar(0.88 + level * 0.06)
+    color.copy(SNOW ? HILL_SNOW_COLOR : HILL_BASE_COLOR).multiplyScalar(0.88 + level * 0.06)
     color.lerp(FOG_TINT_COLOR, smoothstep(fadeStart, fadeEnd, Math.hypot(x, z)) * 0.75)
     mesh.setColorAt(i, color)
   }
@@ -794,6 +851,10 @@ function buildHillsMesh(terrain: TerrainData): THREE.InstancedMesh | null {
 
 const MOUNTAIN_BASE_COLOR  = new THREE.Color(0x8fa3b5) // desaturated blue-grey — atmospheric perspective baked in, not realistic rock color
 const MOUNTAIN_LIGHT_COLOR = new THREE.Color(0xb9c9d8)
+const MOUNTAIN_SNOW_COLOR  = new THREE.Color(0xf4f7fa)
+// Snow covers the top part of each peak (levels above this fraction).
+const MOUNTAIN_SNOWLINE    = 0.45
+const MOUNTAIN_SNOW_FOG_LERP = 0.2
 const MOUNTAIN_FOG_LERP    = 0.55 // baked in at generation-independent render time — see module doc comment
 
 // A tapering diamond-footprint stack, same technique as a tree canopy's
@@ -855,7 +916,11 @@ function buildMountainsMesh(peaks: MountainPeak[]): THREE.InstancedMesh | null {
       mesh.setMatrixAt(cubeIndex, dummy.matrix)
 
       color.copy(MOUNTAIN_BASE_COLOR).lerp(MOUNTAIN_LIGHT_COLOR, o.dy / maxDy)
-      color.lerp(FOG_TINT_COLOR, MOUNTAIN_FOG_LERP)
+      // Snow caps take less haze than the rock below so they still read as
+      // white from the city.
+      const snowCap = SNOW && o.dy / maxDy >= MOUNTAIN_SNOWLINE
+      if (snowCap) color.copy(MOUNTAIN_SNOW_COLOR)
+      color.lerp(FOG_TINT_COLOR, snowCap ? MOUNTAIN_SNOW_FOG_LERP : MOUNTAIN_FOG_LERP)
       mesh.setColorAt(cubeIndex, color)
       cubeIndex++
     }
@@ -867,6 +932,7 @@ function buildMountainsMesh(peaks: MountainPeak[]): THREE.InstancedMesh | null {
 }
 
 const MEADOW_COLOR = 0x6ea355
+const MEADOW_SNOW_COLOR = 0xe3eaf1
 
 // A handful of organic color-variation patches across the grass buffer,
 // same THREE.Shape-from-blob-outline technique decor.lakes already uses —
@@ -889,7 +955,7 @@ function buildMeadowsMesh(meadows: MeadowShape[]): THREE.Mesh | null {
 
   const merged = mergeGeometries(geometries)
   geometries.forEach((g) => g.dispose())
-  const mat = new THREE.MeshLambertMaterial({ color: MEADOW_COLOR })
+  const mat = new THREE.MeshLambertMaterial({ color: SNOW ? MEADOW_SNOW_COLOR : MEADOW_COLOR })
   return new THREE.Mesh(merged, mat)
 }
 
@@ -1011,14 +1077,23 @@ export function buildDecorGroup(decor: CityDecor): THREE.Group {
     if (meadows) group.add(meadows)
   }
 
-  const trees = buildVariedTreesMesh([
-    ...decor.parkTrees, ...decor.roadTrees,
-    ...(terrain?.hillTrees ?? []), ...(terrain?.bufferTrees ?? []),
-  ])
-  group.add(...trees)
+  const countryTrees = [...(terrain?.hillTrees ?? []), ...(terrain?.bufferTrees ?? [])]
+  const countryBushes = terrain?.bufferBushes ?? []
+  if (SNOW) {
+    // City trees/bushes unchanged; only the countryside ones get snow.
+    group.add(...buildVariedTreesMesh([...decor.parkTrees, ...decor.roadTrees]))
+    group.add(...buildVariedTreesMesh(countryTrees, true))
+    const cityBushes = buildBushesMesh(decor.bushes ?? [])
+    if (cityBushes) group.add(cityBushes)
+    const snowBushes = buildBushesMesh(countryBushes, BUSH_SNOW_COLOR)
+    if (snowBushes) group.add(snowBushes)
+  } else {
+    const trees = buildVariedTreesMesh([...decor.parkTrees, ...decor.roadTrees, ...countryTrees])
+    group.add(...trees)
 
-  const bushes = buildBushesMesh([...(decor.bushes ?? []), ...(terrain?.bufferBushes ?? [])])
-  if (bushes) group.add(bushes)
+    const bushes = buildBushesMesh([...(decor.bushes ?? []), ...countryBushes])
+    if (bushes) group.add(bushes)
+  }
 
   const lampPosts = buildLampPostsMesh(decor.lampPosts ?? [])
   if (lampPosts) group.add(...lampPosts)
