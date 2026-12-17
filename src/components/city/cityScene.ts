@@ -44,6 +44,8 @@ import {
   computeUpTo,
 } from "./utils"
 import { buildDecorGroup, buildGroundGroup, disposeDecorGroup } from "./decor"
+import { buildChristmasTrees } from "./christmasTrees"
+import { CHRISTMAS_DECORATIONS, CHRISTMAS_TREES, CHRISTMAS_TREE_PREVIEW } from "../../config/christmas"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Internal types
@@ -1160,6 +1162,12 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
   const decorGroup = decor ? buildDecorGroup(decor) : null
   if (decorGroup) scene.add(decorGroup)
 
+  // ── Christmas trees (2026-12-17) — only with CHRISTMAS_DECORATIONS on and
+  // at least one tree listed; see christmasTrees.ts / config/christmas.ts.
+  const christmasTreeSpots = CHRISTMAS_DECORATIONS ? [...CHRISTMAS_TREES, ...CHRISTMAS_TREE_PREVIEW] : []
+  const christmasTrees = christmasTreeSpots.length > 0 ? buildChristmasTrees(christmasTreeSpots) : null
+  if (christmasTrees) scene.add(christmasTrees.group)
+
   // ── Shared geometry & materials (reused by every building) ───────────────
   // Two draw calls per building, but geo/mat uploads happen only once.
   const voxelGeo = new THREE.BoxGeometry(1, 1, 1)
@@ -1550,6 +1558,7 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
     }
 
     updateCutaway()
+    christmasTrees?.update(performance.now())
 
     renderer.render(scene, camera)
   }
@@ -2150,6 +2159,10 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
       if (decorGroup) {
         scene.remove(decorGroup)
         disposeDecorGroup(decorGroup)
+      }
+      if (christmasTrees) {
+        scene.remove(christmasTrees.group)
+        christmasTrees.dispose()
       }
       renderer.dispose()
       if (renderer.domElement.parentNode === container) {
