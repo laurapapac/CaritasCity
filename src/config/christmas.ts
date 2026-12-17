@@ -14,18 +14,23 @@ export const CHRISTMAS_DECORATIONS = true;
 // width (optional) = bottom tier width in blocks, default 0.6 × height;
 // topWidth (optional) = width where the top tier starts, to widen the base
 // without widening the top.
-export const CHRISTMAS_TREES: ChristmasTreeSpot[] = [];
+//
+// Spots checked 2026-12-17: clear of buildings, roads, lakes, lamps and
+// benches, and kept 16+ blocks from every real (QR) building so a tree can
+// never get between the block-focus camera and a visitor's block. Park/
+// street trees under a Christmas tree are hidden while this is on (#2).
+const HUGE = { height: 39, width: 22, topWidth: 7.92 };
+const BIG = { height: 26 };
+const MEDIUM = { height: 16 };
 
-// Dev-server-only sample trees for approving the design, on the open plaza
-// at x 293, z 236 — never shown on the live site. Empty this once the real
-// trees above are placed.
-export const CHRISTMAS_TREE_PREVIEW: ChristmasTreeSpot[] = import.meta.env.DEV
-  ? [
-      { x: 280, z: 236, height: 8 },
-      { x: 293, z: 236, height: 16 },
-      { x: 310, z: 236, height: 26 },
-      // 50% taller than the big one; wider base (22), top kept as it was at
-      // width 18 (7.92).
-      { x: 293, z: 262, height: 39, width: 22, topWidth: 7.92 },
-    ]
-  : [];
+export const CHRISTMAS_TREES: ChristmasTreeSpot[] = [
+  { x: 9.28, z: 133.71, ...HUGE }, // #1 church plaza
+  { x: -148.86, z: -207.38, ...HUGE }, // #2 park_south (8 park trees hidden)
+  { x: 294.5, z: 240.8, ...BIG }, // #3 plaza, moved 5 off a lamp post
+  { x: 110.7, z: 59.9, ...BIG }, // #4 moved 4
+  { x: -115.5, z: 2.6, ...MEDIUM }, // #5 moved 3
+  { x: 10.5, z: -142.3, ...BIG }, // #6 moved 5
+  { x: -218.2, z: 270.8, ...MEDIUM }, // #7 moved 2
+  { x: -343.1, z: -3.2, ...MEDIUM }, // #8 moved 4
+  { x: 281.4, z: -102.4, ...BIG }, // #9 moved 12
+];

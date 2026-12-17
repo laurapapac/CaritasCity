@@ -71,7 +71,7 @@ import * as THREE from "three"
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js"
 import type { CityDecor, MeadowShape, MountainPeak, OrientedMarker, TerrainData } from "./types"
 import { BLOCK_TEX } from "./utils"
-import { CHRISTMAS_DECORATIONS } from "../../config/christmas"
+import { CHRISTMAS_DECORATIONS, CHRISTMAS_TREES } from "../../config/christmas"
 
 // Christmas snow (2026-12-17, user request): snow on the nature AROUND the
 // city — the ground ring past the city edge, meadows, hills, mountain caps,
@@ -1081,7 +1081,15 @@ export function buildDecorGroup(decor: CityDecor): THREE.Group {
   const countryBushes = terrain?.bufferBushes ?? []
   if (SNOW) {
     // City trees/bushes unchanged; only the countryside ones get snow.
-    group.add(...buildVariedTreesMesh([...decor.parkTrees, ...decor.roadTrees]))
+    // Park/street trees standing where a Christmas tree goes are left out
+    // while the decorations are on (2026-12-17, user-approved for the
+    // park_south tree) — the flag off brings every one of them back. The
+    // camera's tree-dodging list (cityScene.ts topViewTrees) is untouched.
+    const underChristmasTree = (t: { x: number; z: number }) =>
+      CHRISTMAS_TREES.some(
+        (c) => Math.hypot(t.x - c.x, t.z - c.z) < (c.width ?? c.height * 0.6) / 2 + 3,
+      )
+    group.add(...buildVariedTreesMesh([...decor.parkTrees, ...decor.roadTrees].filter((t) => !underChristmasTree(t))))
     group.add(...buildVariedTreesMesh(countryTrees, true))
     const cityBushes = buildBushesMesh(decor.bushes ?? [])
     if (cityBushes) group.add(cityBushes)

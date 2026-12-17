@@ -45,7 +45,7 @@ import {
 } from "./utils"
 import { buildDecorGroup, buildGroundGroup, disposeDecorGroup } from "./decor"
 import { buildChristmasTrees } from "./christmasTrees"
-import { CHRISTMAS_DECORATIONS, CHRISTMAS_TREES, CHRISTMAS_TREE_PREVIEW } from "../../config/christmas"
+import { CHRISTMAS_DECORATIONS, CHRISTMAS_TREES } from "../../config/christmas"
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Internal types
@@ -1164,7 +1164,7 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
 
   // ── Christmas trees (2026-12-17) — only with CHRISTMAS_DECORATIONS on and
   // at least one tree listed; see christmasTrees.ts / config/christmas.ts.
-  const christmasTreeSpots = CHRISTMAS_DECORATIONS ? [...CHRISTMAS_TREES, ...CHRISTMAS_TREE_PREVIEW] : []
+  const christmasTreeSpots = CHRISTMAS_DECORATIONS ? CHRISTMAS_TREES : []
   const christmasTrees = christmasTreeSpots.length > 0 ? buildChristmasTrees(christmasTreeSpots) : null
   if (christmasTrees) scene.add(christmasTrees.group)
 
