@@ -19,8 +19,9 @@ import { CITY_LAYOUT } from "../../data/cityLayout";
 import { Button } from "../components/ui/button";
 
 // Dev-only (2026-10-23, user request): the real city fully built except
-// BUILDING_ID, which starts empty. Play builds it in three phases:
-//   1. the first block, straight away, with a real placement's tall fall
+// BUILDING_ID, which starts at START_BLOCKS (empty by default). Play builds
+// it in three phases:
+//   1. the next block, straight away, with a real placement's tall fall
 //      (addBlock's DROP_HEIGHT_OWN);
 //   2. FALLING_BLOCKS more, starting FALLING_DELAY_MS after the first, one
 //      every FALLING_STAGGER_MS, with the decoration drop (DROP_HEIGHT);
@@ -37,54 +38,43 @@ import { Button } from "../components/ui/button";
 // where it is. Log shots at the same window size you'll play at — fov is
 // vertical, so a different aspect shows more or less at the sides.
 
-const BUILDING_ID = "house_8";
+const BUILDING_ID = "restaurant_0";
+// Blocks already built when the page loads and when Play resets — the
+// sequence builds on from there. 0 = start from an empty plot.
+const START_BLOCKS = 2308;
 const FALLING_DELAY_MS = 1800;
 const FALLING_BLOCKS = 0;
 const FALLING_STAGGER_MS = 200;
-const REST_DELAY_MS = 2700;
+const REST_DELAY_MS = 0;
 const REST_STAGGER_MS = 50;
 
 const CAMERA_PATH: CameraKeyframe[] = [
   // Kadar 1
   {
     position: {
-      x: 68.208,
-      y: 5.334,
-      z: 256.524,
+      x: -161.374,
+      y: 45.287,
+      z: -341.07,
     },
     target: {
-      x: 61.304,
+      x: -195.841,
       y: 0.5,
-      z: 256.524,
+      z: -281.393,
     },
     fov: 50,
-  },
-  {
-    position: {
-      x: 68.208,
-      y: 5.334,
-      z: 256.524,
-    },
-    target: {
-      x: 61.304,
-      y: 0.5,
-      z: 256.524,
-    },
-    fov: 50,
-    durationMs: 10000,
   },
 
   // Kadar 2
   {
     position: {
-      x: 41.082,
-      y: 36.387,
-      z: 222.516,
+      x: -228.501,
+      y: 55.44,
+      z: -348.829,
     },
     target: {
-      x: 61.304,
+      x: -180.088,
       y: 0.5,
-      z: 256.524,
+      z: -282.415,
     },
     fov: 50,
     durationMs: 20000,
@@ -93,16 +83,16 @@ const CAMERA_PATH: CameraKeyframe[] = [
   // Kadar 3
   {
     position: {
-    x: -25.486,
-    y: 69.958,
-    z: 268.498
-  },
-  target: {
-    x: 61.304,
-    y: 0.5,
-    z: 256.524
-  },
-  fov: 50,
+      x: -320.947,
+      y: 124.191,
+      z: -383.825,
+    },
+    target: {
+      x: -141.561,
+      y: 0.5,
+      z: -263.566,
+    },
+    fov: 50,
     durationMs: 20000,
   },
 
@@ -184,7 +174,9 @@ export default function DevBuildSequence() {
             ),
             totalBlocks: entry.totalBlocks,
             completedBlocks:
-              entry.buildingId === BUILDING_ID ? 0 : entry.totalBlocks,
+              entry.buildingId === BUILDING_ID
+                ? Math.min(START_BLOCKS, entry.totalBlocks)
+                : entry.totalBlocks,
           }),
         ),
         ...STATIC_LANDMARKS,
@@ -197,7 +189,7 @@ export default function DevBuildSequence() {
     const city = cityRef.current;
     if (!city) return;
     city.stopAmbientCycle(BUILDING_ID);
-    city.setVisibleCount(BUILDING_ID, 0);
+    city.setVisibleCount(BUILDING_ID, START_BLOCKS);
     playCamera(city);
     setBuilding(true);
     const done = () => setBuilding(false);
