@@ -874,6 +874,16 @@ export interface CameraState {
   fov: number
 }
 
+/** What pickPoint hit — dev tooling only (camera logger's "Pick point"). */
+export interface PickedPoint {
+  /** World point on the clicked surface (x east, y up, z north). */
+  point: { x: number; y: number; z: number }
+  /** The building clicked on, or null for ground/terrain/decor. */
+  buildingId: string | null
+  /** Closest building (by footprint) to the point, and how far outside its footprint (0 = on it). */
+  nearest: { buildingId: string; distance: number } | null
+}
+
 /** CameraState plus derived, human-readable numbers (read-only — not needed to restore). */
 export interface CameraSnapshot extends CameraState {
   /** Camera→target distance (world units). */
@@ -1018,6 +1028,8 @@ export interface CitySceneHandle {
   setCameraState(state: Partial<CameraState> & Pick<CameraState, "position" | "target">): void
   /** Renders a fresh frame and returns it as a PNG data URL. */
   captureScreenshot(): string
+  /** World point under a screen position (clientX/clientY), or null if nothing is there. Dev tooling only. */
+  pickPoint(clientX: number, clientY: number): PickedPoint | null
   getVisibleCount(buildingId: string): number
   dispose(): void
 }
@@ -2064,6 +2076,41 @@ export function createCityScene(container: HTMLDivElement, options: CitySceneOpt
       if (len > 1e-6) lastPhi = Math.acos(THREE.MathUtils.clamp(off.y / len, -1, 1))
       controls.maxDistance = maxDistanceForPhi(lastPhi)
       controls.update()
+    },
+
+    pickPoint(clientX, clientY) {
+      const rect = renderer.domElement.getBoundingClientRect()
+      const ndc = new THREE.Vector2(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1,
+      )
+      const raycaster = new THREE.Raycaster()
+      raycaster.setFromCamera(ndc, camera)
+      // Ground, decor and the buildings only — not the dust/frame effect meshes.
+      const meshOwner = new Map<THREE.Object3D, string>()
+      for (const [id, n] of nodes) { meshOwner.set(n.solidMesh, id); meshOwner.set(n.glassMesh, id) }
+      const targets: THREE.Object3D[] = [groundGroup, ...meshOwner.keys()]
+      if (decorGroup) targets.push(decorGroup)
+      const hit = raycaster.intersectObjects(targets, true)[0]
+      if (!hit) return null
+
+      let owner: THREE.Object3D | null = hit.object
+      let buildingId: string | null = null
+      while (owner && !buildingId) { buildingId = meshOwner.get(owner) ?? null; owner = owner.parent }
+
+      const { x, y, z } = hit.point
+      let nearest: PickedPoint["nearest"] = null
+      for (const [id, n] of nodes) {
+        const b = n.bboxXZ
+        const d = Math.hypot(Math.max(b.minX - x, 0, x - b.maxX), Math.max(b.minZ - z, 0, z - b.maxZ))
+        if (!nearest || d < nearest.distance) nearest = { buildingId: id, distance: d }
+      }
+      const round = (n: number) => Math.round(n * 100) / 100
+      return {
+        point: { x: round(x), y: round(y), z: round(z) },
+        buildingId,
+        nearest: nearest && { buildingId: nearest.buildingId, distance: round(nearest.distance) },
+      }
     },
 
     captureScreenshot() {

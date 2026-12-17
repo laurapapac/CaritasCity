@@ -36,7 +36,7 @@ import {
 } from "react"
 import type { BuildingCategory, CityBuilding, CityDecor, ConstructionQueue } from "./types"
 import { CityRenderer, type CityRendererHandle } from "./CityRenderer"
-import type { BuildRunOpts, CameraSnapshot, CameraState } from "./cityScene"
+import type { BuildRunOpts, CameraSnapshot, CameraState, PickedPoint } from "./cityScene"
 import { Building } from "./Building"
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -152,6 +152,7 @@ export interface CityHandle {
   setCameraState(state: Partial<CameraState> & Pick<CameraState, "position" | "target">): void
   /** Fresh frame as a PNG data URL. See CitySceneHandle. */
   captureScreenshot(): string | null
+  pickPoint(clientX: number, clientY: number): PickedPoint | null
   /** Instantly set a building's visible block count. See CitySceneHandle. */
   setVisibleCount(buildingId: string, count: number): void
   /**
@@ -272,6 +273,9 @@ export const City = forwardRef<CityHandle, CityProps>(function City(
 
     captureScreenshot() {
       return rendererRef.current?.captureScreenshot() ?? null
+    },
+    pickPoint(clientX, clientY) {
+      return rendererRef.current?.pickPoint(clientX, clientY) ?? null
     },
 
     setVisibleCount(buildingId, count) {

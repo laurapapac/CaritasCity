@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { CityHandle } from "../../components/city/City";
-import type { CameraSnapshot, CameraState } from "../../components/city/cityScene";
+import type { CameraSnapshot, CameraState, PickedPoint } from "../../components/city/cityScene";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 import { Input } from "./ui/input";
@@ -51,6 +51,21 @@ const isVec = (v: unknown): v is { x: number; y: number; z: number } =>
 
 const fmt = (n: number) => n.toFixed(2);
 
+interface LoggedPick extends PickedPoint {
+  id: number;
+}
+
+// One line per pick, ready to paste into chat: "x, y, z · on house_25" or
+// "x, y, z · ground, 3.2 from house_25".
+function pickText(p: PickedPoint): string {
+  const where = p.buildingId
+    ? `on ${p.buildingId}`
+    : p.nearest
+      ? `ground, ${fmt(p.nearest.distance)} from ${p.nearest.buildingId}`
+      : "ground";
+  return `x ${fmt(p.point.x)}, y ${fmt(p.point.y)}, z ${fmt(p.point.z)} · ${where}`;
+}
+
 // Dev-only camera logger (2026-10-21, user request), used by /dev/city and
 // /dev/build: orbit/pan/zoom to an exact shot, then "Log camera" prints
 // position/target/fov (+ heading, tilt, distance, viewport) to the console
@@ -64,6 +79,35 @@ export function CameraLogger({ cityRef }: { cityRef: React.RefObject<CityHandle 
   const [applyError, setApplyError] = useState<string | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const nextId = useRef(1);
+  const [picking, setPicking] = useState(false);
+  const [picks, setPicks] = useState<LoggedPick[]>([]);
+  const nextPickId = useRef(1);
+
+  // "Pick point" (2026-12-17, user request — for telling Claude exactly where
+  // to place things): while on, a click on the city (not a drag — orbiting
+  // still works) records the world point under the cursor.
+  useEffect(() => {
+    if (!picking) return;
+    let down: { x: number; y: number } | null = null;
+    const onDown = (e: PointerEvent) => {
+      down = e.target instanceof HTMLCanvasElement ? { x: e.clientX, y: e.clientY } : null;
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 4) return;
+      down = null;
+      const hit = cityRef.current?.pickPoint(e.clientX, e.clientY);
+      if (!hit) return;
+      const id = nextPickId.current++;
+      console.log(`[pick] #${id} ${pickText(hit)}`);
+      setPicks((prev) => [{ id, ...hit }, ...prev]);
+    };
+    window.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointerup", onUp);
+    return () => {
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointerup", onUp);
+    };
+  }, [picking, cityRef]);
 
   useEffect(() => {
     const id = setInterval(() => setLive(cityRef.current?.getCameraState() ?? null), 200);
@@ -156,6 +200,39 @@ export function CameraLogger({ cityRef }: { cityRef: React.RefObject<CityHandle 
           <p className="text-xs text-muted-foreground">
             Logs to the console and adds the shot to the list below. Copy the JSON or save the screenshot from there.
           </p>
+
+          <div className="space-y-2 border-t pt-3">
+            <div className="flex gap-2">
+              <Button
+                variant={picking ? "default" : "outline"}
+                className="flex-1"
+                onClick={() => setPicking((v) => !v)}
+              >
+                {picking ? "Picking — click the city" : "Pick point"}
+              </Button>
+              {picks.length > 0 && (
+                <>
+                  <Button variant="outline" onClick={() => copyText(picks.map((p) => `#${p.id} ${pickText(p)}`).reverse().join("\n"))}>
+                    Copy all
+                  </Button>
+                  <Button variant="ghost" onClick={() => setPicks([])}>
+                    Clear
+                  </Button>
+                </>
+              )}
+            </div>
+            <p className="text-xs text-muted-foreground">
+              While on, click a spot on the city to get its coordinates. Dragging still orbits.
+            </p>
+            {picks.map((p) => (
+              <div key={p.id} className="flex items-center gap-2 font-mono text-xs">
+                <span className="flex-1">#{p.id} {pickText(p)}</span>
+                <Button size="sm" variant="ghost" className="h-6 px-2" onClick={() => copyText(`#${p.id} ${pickText(p)}`)}>
+                  Copy
+                </Button>
+              </div>
+            ))}
+          </div>
 
           <div className="space-y-2">
             <Textarea
