@@ -33,4 +33,29 @@ export const CHRISTMAS_TREES: ChristmasTreeSpot[] = [
   { x: -218.2, z: 270.8, ...MEDIUM }, // #7 moved 2
   { x: -343.1, z: -3.2, ...MEDIUM }, // #8 moved 4
   { x: 281.4, z: -102.4, ...BIG }, // #9 moved 12
+
+  // 20 medium trees spread across the city (2026-12-17, user request):
+  // picked by an automated search over every spot that passes the same
+  // checks as above, each one as far as possible from all the others — at
+  // least 107 blocks between any two Christmas trees.
+  { x: 176, z: -358, ...MEDIUM },
+  { x: 41, z: 389, ...MEDIUM },
+  { x: 332, z: 68, ...MEDIUM },
+  { x: -55, z: -352, ...MEDIUM },
+  { x: -247, z: 119, ...MEDIUM },
+  { x: 188, z: 350, ...MEDIUM },
+  { x: -280, z: -283, ...MEDIUM },
+  { x: 314, z: -247, ...MEDIUM },
+  { x: 152, z: 203, ...MEDIUM },
+  { x: 155, z: -178, ...MEDIUM },
+  { x: -79, z: 299, ...MEDIUM },
+  { x: -373, z: -142, ...MEDIUM },
+  { x: -337, z: 215, ...MEDIUM },
+  { x: 65, z: -271, ...MEDIUM },
+  { x: 38, z: 257, ...MEDIUM },
+  { x: -235, z: -118, ...MEDIUM },
+  { x: -139, z: 158, ...MEDIUM },
+  { x: 203, z: -22, ...MEDIUM },
+  { x: 221, z: 116, ...MEDIUM },
+  { x: -106, z: -109, ...MEDIUM },
 ];
