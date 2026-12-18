@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { CHRISTMAS_DECORATIONS } from "../config/christmas";
 
 // Sound files live in public/sounds/. Sound starts muted on every load
 // (2026-11-17, user request) — nothing plays until the visitor taps the
@@ -11,7 +12,11 @@ const SOUND_URLS = {
   blockLanding: "/sounds/block-landing.mp3",
 } as const;
 
-const MUSIC_URL = "/sounds/background-music.mp3";
+// Christmas music while the Christmas decorations are on (2026-12-18, user
+// request); the normal track comes back when the flag is turned off.
+const MUSIC_URL = CHRISTMAS_DECORATIONS
+  ? "/sounds/christmas-background-music.mp3"
+  : "/sounds/background-music.mp3";
 const MUSIC_VOLUME = 0.25;
 
 export type SoundName = keyof typeof SOUND_URLS;
