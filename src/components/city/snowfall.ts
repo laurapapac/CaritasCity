@@ -27,7 +27,7 @@ export interface SnowfallHandle {
 // How many flakes, how high they fall from, how fast (blocks per second,
 // randomised per flake between the two), how far they sway sideways, and
 // their size in world units (nearer flakes look bigger).
-const FLAKE_COUNT = 15000
+const FLAKE_COUNT = 8000
 const FALL_HEIGHT = 400
 const SPEED_MIN = 6
 const SPEED_MAX = 15
